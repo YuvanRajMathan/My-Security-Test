@@ -1,0 +1,20 @@
+# DevSecOps Security Scan Stub
+# This workflow delegates scanning to the centralized DevSecOps scan engine.
+
+name: DevSecOps Scan Trigger
+on:
+  repository_dispatch:
+    types: [scan-requested]
+
+jobs:
+  trigger-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start Centralized Scan
+        uses: benc-uk/workflow-dispatch@v1.2.2
+        with:
+          workflow: devsecops-central-scan.yml
+          repo: secureyours/scan-engine
+          ref: main
+          token: ${{ secrets.DEVSECOPS_SCANNER_PAT }}
+          inputs: '{"job_id": "${{ github.event.client_payload.scan_id }}", "scanners": "${{ github.event.client_payload.scan_type }}", "target_repo": "${{ github.repository }}", "target_branch": "${{ github.event.client_payload.branch }}", "callback_url": "${{ github.event.client_payload.callback_url }}"}'
